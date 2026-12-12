@@ -1,6 +1,8 @@
 import type { InferenceMode, ModelInfo, ModelMetric, ModeAnalysis, Prediction, ScanResult } from '../types/scan'
+import { adaptBrandAnalysis } from '../utils/brand'
 
-const API_URL = ((import.meta.env.VITE_API_URL as string | undefined)?.trim() || 'http://127.0.0.1:8000').replace(/\/+$/, '')
+const API_URL = ((import.meta.env?.VITE_API_URL as string | undefined)?.trim() || '/backend/upig').replace(/\/+$/, '')
+export const BRAND_SEARCH_URL = ((import.meta.env?.VITE_BRAND_SEARCH_URL as string | undefined)?.trim() || 'http://103.157.205.235:8765').replace(/\/+$/, '')
 const TIMEOUT_MS = 120000
 export const isApiConfigured = Boolean(API_URL)
 
@@ -32,7 +34,7 @@ function safeImage(value: unknown): string | undefined {
   const image = string(value)
   if (!image) return undefined
   if (/^data:image\/(png|jpeg|webp);base64,/i.test(image)) return image
-  try { const url = new URL(image, `${API_URL}/`); return ['http:', 'https:'].includes(url.protocol) ? url.href : undefined } catch { return undefined }
+  try { const url = new URL(/^https?:\/\//i.test(image) ? image : `${API_URL}/${image.replace(/^\/+/, '')}`, window.location.origin); return ['http:', 'https:'].includes(url.protocol) ? url.href : undefined } catch { return undefined }
 }
 function modes(value: unknown): ModeAnalysis[] {
   const entries = Array.isArray(value) ? value.map((item) => [string(object(item)?.mode) ?? '', item] as const) : Object.entries(object(value) ?? {})
@@ -53,8 +55,11 @@ async function request(path: string, init?: RequestInit): Promise<unknown> {
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS)
   try {
     const signal = init?.signal ? AbortSignal.any([controller.signal, init.signal]) : controller.signal
-    const response = await fetch(`${API_URL}${path}`, { ...init, signal, headers: { 'Content-Type': 'application/json', ...init?.headers } })
+    const headers = new Headers(init?.headers)
+    headers.set('Content-Type', 'application/json')
+    const response = await fetch(`${API_URL}${path}`, { ...init, signal, headers })
     if (!response.ok) {
+      if ([401, 403].includes(response.status)) throw new ApiError('Backend authentication failed. Check the server API key configuration.', 'http')
       const body = await response.json().catch(() => null) as unknown
       const detail = object(body)?.detail
       const message = string(detail) ?? (Array.isArray(detail) ? detail.map((item) => string(object(item)?.msg)).filter(Boolean).join('; ') : undefined)
@@ -83,7 +88,7 @@ export async function getModelInfo(): Promise<ModelInfo[]> {
     return [{ name, available: data.ready === true, metrics }]
   })
 }
-export function adaptPrediction(raw: unknown, submittedUrl: string): ScanResult {
+export function adaptPrediction(raw: unknown, submittedUrl: string, modelName?: string): ScanResult {
   const outer = object(raw)
   const data = object(outer?.result) ?? object(outer?.data) ?? outer
   if (!data) throw new ApiError('Backend returned an invalid prediction response.', 'invalid')
@@ -100,7 +105,7 @@ export function adaptPrediction(raw: unknown, submittedUrl: string): ScanResult 
   return {
     id: string(outer?.scan_id ?? data.scan_id) ?? crypto.randomUUID(), url, domain, scannedAt: string(outer?.completed_at) ?? new Date().toISOString(), prediction: label,
     phishingProbability: probability(data.phishing_probability ?? data.phishingProbability ?? data.probability),
-    modelName: string(data.model_name ?? data.model ?? data.checkpoint) ?? 'U-PIG (Phase 2 Resume)',
+    modelName: string(data.model_name ?? data.model ?? data.checkpoint) ?? modelName ?? 'U-PIG',
     inferenceMode: inputMode ? modeName(inputMode) ?? inputMode : 'Unknown',
     httpStatus: typeof crawl?.http_status === 'number' ? crawl.http_status : typeof data.http_status === 'number' ? data.http_status : undefined,
     crawlStatus: string(crawl?.status ?? data.crawl_status), crawlError: string(crawl?.error),
@@ -108,21 +113,28 @@ export function adaptPrediction(raw: unknown, submittedUrl: string): ScanResult 
     htmlStatus: string(data.html_status), screenshotStatus: string(data.screenshot_status),
     warning: string(data.warning), threshold: probability(data.threshold), finalUrl: string(data.final_url),
     modes: modeResults, groundTruth: prediction(data.ground_truth),
+    brandAnalysis: adaptBrandAnalysis(data.brand_analysis),
   }
 }
 export async function predictUrl(url: string): Promise<ScanResult> {
   return adaptPrediction(await request('/api/v1/predict', { method: 'POST', body: JSON.stringify({ url }) }), url)
 }
-export async function scanWebsite(url: string, signal?: AbortSignal): Promise<ScanResult> {
-  const deadline = AbortSignal.timeout(180000)
+export async function scanWebsite(url: string, signal?: AbortSignal, onProgress?: (stage: string, result?: ScanResult) => void): Promise<ScanResult> {
+  const deadline = AbortSignal.timeout(360000)
   const scanSignal = signal ? AbortSignal.any([signal, deadline]) : deadline
+  const metadata = object(await request('/api/v1/model', { signal: scanSignal }))
+  const architecture = string(metadata?.architecture)
+  const modelName = architecture ? `${architecture}${Number.isInteger(metadata?.epoch) ? ` · epoch ${metadata?.epoch}` : ''}` : undefined
   let job = object(await request('/api/v1/scans', { method: 'POST', body: JSON.stringify({ url }), signal: scanSignal }))
   const scanId = string(job?.scan_id)
   if (!scanId || !/^[a-f0-9]{32}$/.test(scanId)) throw new ApiError('U-PIG returned an invalid scan ID.', 'invalid')
   while (job) {
-    if (job.status === 'completed') return adaptPrediction(job, url)
+    if (job.status === 'completed') return adaptPrediction(job, url, modelName)
     if (job.status === 'failed') throw new ApiError(string(job.error) ?? 'U-PIG scan failed.', 'http')
     if (job.status !== 'queued' && job.status !== 'running') throw new ApiError('U-PIG returned an invalid job status.', 'invalid')
+    const stages: Record<string, string> = { queued: 'Waiting in the backend queue', capturing: 'Collecting website HTML and screenshot', inference: 'Running the U-PIG model', brand_lookup: 'Model result ready · Checking brand evidence' }
+    const stage = typeof job.stage === 'string' ? job.stage : job.status === 'queued' ? 'queued' : 'capturing'
+    onProgress?.(stages[stage] ?? 'Analyzing website', job.result ? adaptPrediction(job, url, modelName) : undefined)
     if (scanSignal.aborted) throw new ApiError('U-PIG scan timed out or was cancelled. The backend job may still be running.', 'timeout')
     await new Promise((resolve) => setTimeout(resolve, 1000))
     job = object(await request(`/api/v1/scans/${scanId}`, { signal: scanSignal }))

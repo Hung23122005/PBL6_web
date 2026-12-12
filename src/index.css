@@ -20,3 +20,30 @@
 .page-skeleton{padding:25px;display:grid;gap:15px}.page-skeleton i{display:block;height:120px;border-radius:13px;background:linear-gradient(100deg,#14263a,#1b344a,#14263a);background-size:200% 100%;animation:shimmer 1.5s infinite}.page-skeleton i:first-child{height:95px}.page-skeleton i:last-child{height:240px}@keyframes shimmer{to{background-position:-200% 0}}
 
 .table-actions{display:flex;align-items:center;gap:8px}.table-delete{background:transparent;color:#ff99a0;border-color:#6a3b4d;cursor:pointer}.table-delete:hover{background:#3a2636}.table-action:focus-visible{outline:2px solid #54cde8;outline-offset:3px}
+.brand-analysis{overflow-wrap:anywhere}.brand-analysis h3{margin:10px 0}.brand-analysis p{margin:10px 0}.brand-reasoning{white-space:pre-wrap}.brand-sources{display:grid;gap:8px;margin:12px 0}.brand-sources a{color:#5ad6f0;text-decoration:underline}
+
+
+.brand-analysis { padding: 22px; }
+.brand-heading { display: flex; gap: 14px; align-items: center; }
+.brand-heading > div:last-child { min-width: 0; }
+.brand-heading h3 { margin: 5px 0 0; font-size: 20px; }
+.brand-analysis .brand-organization { margin: 5px 0 0; color: #a9bed5; }
+.brand-logo { width: 60px; height: 60px; flex: 0 0 60px; display: grid; place-items: center; border-radius: 12px; border: 1px solid #30445e; background: #172a40; color: #87a6c6; overflow: hidden; }
+.brand-logo img { width: 100%; height: 100%; padding: 7px; object-fit: contain; background: #fff; }
+.brand-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.brand-status, .brand-confidence { display: inline-block; padding: 5px 9px; border-radius: 7px; border: 1px solid #36516e; color: #bfd5ed; font-size: 12px; }
+.brand-tone-official .brand-status { color: #58dfb8; background: #123b37; border-color: #276352; }
+.brand-tone-suspected .brand-status { color: #ff9aab; background: #392333; border-color: #754052; }
+.brand-facts { margin: 16px 0; }
+.brand-facts > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; padding: 9px 0; border-bottom: 1px solid #283c53; }
+.brand-facts dt { color: #92a9c3; }
+.brand-facts dd { margin: 0; font-weight: 600; }
+.brand-group { margin: 18px 0; }
+.brand-group h4 { margin: 0 0 8px; color: #b6cce4; font-size: 12px; }
+.brand-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.brand-chips span { max-width: 100%; padding: 5px 9px; border-radius: 6px; background: #193149; color: #b8d9f1; font-size: 12px; }
+.brand-evidence summary { cursor: pointer; color: #63d7ed; padding: 8px 0; }
+.brand-sources a { display: flex; align-items: flex-start; gap: 8px; }
+.brand-sources a span { flex: 1; min-width: 0; }
+.brand-sources a svg { flex-shrink: 0; margin-top: 3px; }
+.brand-empty { display: flex; align-items: flex-start; gap: 8px; color: #a2b8cf; }

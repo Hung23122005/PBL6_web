@@ -25,7 +25,7 @@ export function readHistory(): ScanResult[] {
 }
 function write(items: ScanResult[]) { try { localStorage.setItem(KEY, JSON.stringify(items)); window.dispatchEvent(new Event(EVENT)) } catch { /* storage disabled or full */ } }
 export function addScan(result: ScanResult) {
-  const stored: ScanResult = { ...result, url: safeStoredUrl(result.url), screenshotUrl: undefined }
+  const stored: ScanResult = { ...result, url: safeStoredUrl(result.url), screenshotUrl: undefined, brandAnalysis: undefined }
   write([stored, ...readHistory()].slice(0, LIMIT))
 }
 export function clearHistory() { write([]) }
