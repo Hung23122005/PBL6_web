@@ -1,9 +1,19 @@
 import type { ScanResult } from '../types/scan'
+import type { ModelXai, XaiState } from '../utils/xai'
 const KEY = 'phishguard.scan-history.v1'
 const EVENT = 'phishguard:history-changed'
 const LIMIT = 100
 function safeStoredUrl(value: string): string {
   try { const url = new URL(value); return `${url.origin}${url.pathname}` } catch { return value.split(/[?#]/)[0] }
+}
+// Saved results come back from localStorage: keep the XAI only if its lists are intact.
+function storedXai(value: unknown): XaiState | undefined {
+  const state = value as { status?: unknown; reason?: unknown; xai?: Partial<ModelXai> } | undefined
+  if (state?.status === 'UNAVAILABLE') return { status: 'UNAVAILABLE', reason: typeof state.reason === 'string' ? state.reason : undefined }
+  const xai = state?.status === 'OK' ? state.xai : undefined
+  const lists = ['nodes', 'relations', 'topFeatures', 'textRegions', 'signs'] as const
+  if (!xai || !lists.every((key) => Array.isArray(xai[key])) || !xai.gradcam || !Array.isArray(xai.gradcam.phishing) || !Array.isArray(xai.gradcam.benign)) return undefined
+  return { status: 'OK', xai: xai as ModelXai }
 }
 function valid(item: unknown): item is ScanResult {
   if (!item || typeof item !== 'object') return false
@@ -20,6 +30,9 @@ export function readHistory(): ScanResult[] {
       inferenceMode: typeof item.inferenceMode === 'string' ? item.inferenceMode : 'Unknown',
       modes: Array.isArray(item.modes) ? item.modes : [],
       screenshotUrl: undefined,
+      xai: storedXai(item.xai),
+      // Older versions saved an `explanation` (previous XAI format) and knowledge-base (RAG) `reasoning`: dropped.
+      explanation: undefined, reasoning: undefined,
     })) : []
   } catch { return [] }
 }

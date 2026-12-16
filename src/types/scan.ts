@@ -1,4 +1,5 @@
 import type { BrandAnalysis } from '../utils/brand'
+import type { ScreenshotEffect, XaiState } from '../utils/xai'
 export type Prediction = 'PHISHING' | 'BENIGN'
 export type InferenceMode = 'URL-only' | 'URL + HTML' | 'URL + Image' | 'Full'
 export interface ModeAnalysis { mode: InferenceMode; available: boolean; prediction?: Prediction; phishingProbability?: number }
@@ -9,6 +10,10 @@ export interface ScanResult {
   htmlStatus?: string; screenshotStatus?: string; warning?: string; threshold?: number; finalUrl?: string
   modes: ModeAnalysis[]; groundTruth?: Prediction
   brandAnalysis?: BrandAnalysis
+  /** URL(+HTML) score before the screenshot, and how much the screenshot moved it (v6–v8 backends). */
+  textProbability?: number; textThreshold?: number; screenshotEffect?: ScreenshotEffect
+  /** Backend `xai`: decision, readable signs, Shapley, Integrated Gradients, Grad-CAM cells. */
+  xai?: XaiState
 }
 export interface ModelMetric { model: string; accuracy?: number; precision?: number; recall?: number; f1?: number; source?: string }
 export interface ModelInfo { name: string; available: boolean; metrics?: ModelMetric }

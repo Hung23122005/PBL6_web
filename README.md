@@ -29,7 +29,7 @@ The client connects through `/backend/upig` to U-PIG at http://103.157.205.235:1
 | POST /api/v1/scans | Queue a crawl and prediction with { "url": "https://example.org/" } |
 | GET /api/v1/scans/{scan_id} | Poll every second until completed or failed |
 
-The scanner waits up to six minutes, displays backend job errors, and cancels polling when leaving the scanner. Cancelling polling does not stop the backend job. The result shows the actual inference mode, validation threshold, HTML/screenshot capture statuses, final URL and any fallback warning. U-PIG returns one selected mode per scan; other modes remain unavailable. Captured PNG previews are held in backend memory for up to 30 minutes (30 images maximum, 6 MB each). The result includes screenshot_url; GET /api/v1/screenshots/{preview_id} returns the image. Expired or evicted previews return 404. Restarting the backend clears previews. Preview URLs are not stored in browser history.
+The scanner waits up to six minutes and displays backend job errors. A scan keeps running while you open other pages (the Website Scanner menu item shows a spinner) and its progress or result is shown again when you return. The scan job ID is kept in this browser tab's `sessionStorage`, so reloading the page resumes polling the same backend job instead of losing it; one scan runs at a time. The result shows the actual inference mode, validation threshold, HTML/screenshot capture statuses, final URL and any fallback warning. U-PIG returns one selected mode per scan; other modes remain unavailable. Captured PNG previews are held in backend memory for up to 30 minutes (30 images maximum, 6 MB each). The result includes screenshot_url; GET /api/v1/screenshots/{preview_id} returns the image. Expired or evicted previews return 404. Restarting the backend clears previews. Preview URLs are not stored in browser history.
 
 The U-PIG backend allows localhost:5173 and 127.0.0.1:5173 by default. Set CORS_ORIGINS for another frontend origin and restart the backend. The local proxy supplies the configured API key automatically. Website Scanner only requires a website URL. Do not put keys in VITE variables.
 
@@ -53,3 +53,17 @@ Local setup can set `UPIG_API_KEY` in ignored `.env.local`. Vite dev/preview add
 ## Brand identification display
 
 Scans consume normalized `result.brand_analysis` from the U-PIG API, as defined in `../bephishing/app/brand_lookup.py`; the browser does not create a duplicate brand-service job. Both clients display the brand name, organization, registered domain, aliases, reported official domains, logo (bounded raster data or a returned HTTP(S) URL), confidence, original reasoning and expandable verification sources. Failed logos show a placeholder. Official-domain matching and the upstream official-site opinion remain separate, and neither changes the U-PIG verdict. Pending, missing, UNKNOWN and UNAVAILABLE brand data have explicit states. Brand payloads remain excluded from local scan history.
+
+## Model evidence
+
+Scans are submitted with `"explain": true`, so completed results carry `result.xai` from the U-PIG API (`../bephishing/app/upig_model.py`, `summarize_xai`; computed on the same URL, HTML and screenshot that were scored). The **Model evidence** panel shows:
+
+- the URL + HTML score against its threshold, the final score with the screenshot, how many logits the screenshot moved it (within its cap) and whether it changed the decision, plus the screenshot model's own score (`xai.decision`, or the top-level `text_probability`, `text_threshold` and `screenshot_effect` when XAI is missing);
+- the readable signs measured by Shapley over the signs found on the page (`xai.signs`, titles from the backend), the ones that count as reasons first, with the score without each sign and the page parts it names;
+- exact Shapley values of each input (HOST, PATH, HTML, IMAGE) and of the links between them (`xai.nodes`, `xai.relations`);
+- Integrated-Gradients attributions of the URL/HTML statistics and of the text spans (`xai.top_features`, `xai.top_text_regions`);
+- the strongest Grad-CAM cells drawn over the captured screenshot (`xai.gradcam`).
+
+Scores are phishing-logit units (above 0 toward phishing); Shapley values and Integrated Gradients are separate views and are never added. All fields are type-checked and length-bounded in `src/utils/xai.ts`; page text is untrusted and rendered as text only. `xai.status` other than `OK` shows a short "not available" note. Local history keeps the XAI (it holds no images).
+
+The Vietnamese explanation with RAG sources (`result.explanation_url`) and `xai.retrieval_queries` are not used by the web app.
