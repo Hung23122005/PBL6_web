@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Activity, ArrowUpRight, ChartNoAxesCombined, Clock3, Info, Menu, Radar, ShieldCheck, X } from 'lucide-react'
+import { Activity, ArrowUpRight, ChartNoAxesCombined, Clock3, Database, Info, Menu, Radar, ShieldCheck, X } from 'lucide-react'
 import { getHealth, isApiConfigured } from '../../services/api'
 import { useScanSession } from '../../hooks/useScanSession'
 
@@ -8,9 +8,10 @@ const navigation = [
   { to: '/', label: 'Dashboard', icon: ChartNoAxesCombined, end: true },
   { to: '/scanner', label: 'Website Scanner', icon: Radar },
   { to: '/history', label: 'Scan History', icon: Clock3 },
+  { to: '/bkb', label: 'BKB Review', icon: Database },
   { to: '/about', label: 'About Project', icon: Info },
 ]
-const titleByPath: Record<string, string> = { '/': 'Dashboard', '/scanner': 'Website Scanner', '/history': 'Scan History', '/about': 'About Project' }
+const titleByPath: Record<string, string> = { '/': 'Dashboard', '/scanner': 'Website Scanner', '/history': 'Scan History', '/bkb': 'BKB Review', '/about': 'About Project' }
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
