@@ -1,6 +1,6 @@
 import type { ScanResult } from '../../types/scan'
 import type { GradCell, ModelXai, XaiDecision, XaiFeature, XaiSign, XaiTerm } from '../../utils/xai'
-import { PredictionBadge, SectionHead } from '../ui/Shared'
+import { PredictionBadge } from '../ui/Shared'
 
 const percent = (value: number, digits = 1) => `${(value * 100).toFixed(digits)}%`
 const logit = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(2)}`
@@ -127,8 +127,9 @@ export function XaiView({ result, preview }: { result: ScanResult; preview?: str
   const phishingFeatures = (xai?.topFeatures ?? []).filter((item) => item.ig > 0)
   const benignFeatures = (xai?.topFeatures ?? []).filter((item) => item.ig < 0)
   const scale = Math.max(1e-6, ...(xai?.topFeatures ?? []).map((item) => Math.abs(item.ig)))
-  return <section className="panel explanation-panel" aria-label="Model evidence">
-    <SectionHead eyebrow="MODEL EVIDENCE" title="What the model relied on" />
+  // Closed by default: the plain-language explanation above is what most people need.
+  return <details className="panel explanation-panel xai-details" aria-label="Model evidence">
+    <summary>Chi tiết kỹ thuật của mô hình <span>Model evidence</span></summary>
     {xai?.label && <p className="explanation-summary"><PredictionBadge value={xai.label} /> {xai.probability !== undefined && xai.threshold !== undefined && `${percent(xai.probability)} against a threshold of ${percent(xai.threshold)}`}{xai.mode && ` · ${MODE_LABELS[xai.mode] ?? xai.mode}`}</p>}
     <DecisionBlock decision={decision} result={result} />
     {state?.status === 'UNAVAILABLE' && <p className="microcopy">The detailed model evidence is not available for this scan{state.reason ? ` (${state.reason})` : ''}.</p>}
@@ -152,5 +153,5 @@ export function XaiView({ result, preview }: { result: ScanResult; preview?: str
       <p className="microcopy">Scores are in logit units: above 0 pushes toward phishing, below 0 toward benign. Shapley values and Integrated Gradients are separate views; do not add them. They explain the score; they do not prove a page is phishing.
         {xai.igQualityOk === false && ' Integrated Gradients did not converge well for this page: read the statistics with care.'}</p>
     </>}
-  </section>
+  </details>
 }
