@@ -178,3 +178,43 @@
 .admin-login-card .bkb-error { margin: 12px 0 0; }
 .admin-signout { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid #36516e; background: #13263c; color: #cfe2f5; font-size: 12px; font-weight: 700; cursor: pointer; }
 .admin-signout:hover { background: #19314a; }
+.explain-panel { padding: 24px; }
+.explain-title { display: flex; gap: 10px; align-items: center; color: #6fdcf4; }
+.explain-title h2 { margin: 0; font-size: 20px; color: #f2f8ff; }
+.explain-head { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; }
+.explain-icon { flex: 0 0 auto; margin-top: 2px; color: #3fd6a5; }
+.explain-head h3 { margin: 0 0 6px; font-size: 19px; color: #3fd6a5; }
+.explain-high .explain-icon, .explain-high .explain-head h3 { color: #ff7d91; }
+.explain-medium .explain-icon, .explain-medium .explain-head h3 { color: #f5b84a; }
+.explain-head p { margin: 0; color: #c3d5e8; font-size: 14px; line-height: 1.6; }
+.explain-block { margin-top: 22px; }
+.explain-block > h3 { margin: 0; font-size: 15px; color: #f2f8ff; }
+.explain-hint { margin: 4px 0 0; color: #8097b2; font-size: 12px; }
+.explain-signs, .explain-advice { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+.explain-signs li { position: relative; padding-left: 22px; }
+.explain-signs li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #5b7088; }
+.explain-sign-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: #f2f8ff; }
+.explain-signs p { margin: 4px 0 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.explain-seen { color: #8ca2bf; }
+.explain-why { color: #d3e2f2; }
+.explain-influence { padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #193149; color: #b8d9f1; }
+.explain-influence.strong { background: #392333; color: #ff9aab; }
+.explain-influence.medium { background: #3a2f1c; color: #f7c873; }
+.explain-source { margin-top: 6px; font-size: 13px; line-height: 1.5; }
+.explain-source p { margin: 0 0 4px; color: #9db3cc; font-style: italic; }
+.explain-source a { display: inline-flex; gap: 6px; align-items: flex-start; color: #4fd3c0; font-weight: 600; overflow-wrap: anywhere; }
+.explain-source a svg { flex: 0 0 auto; margin-top: 3px; }
+.explain-advice { gap: 10px; }
+.explain-advice li { display: flex; gap: 10px; align-items: flex-start; color: #d3e2f2; font-size: 14px; line-height: 1.55; }
+.explain-advice li svg { flex: 0 0 auto; margin-top: 3px; color: #3fd6a5; }
+.explain-advice .explain-harmed svg { color: #ff6b81; }
+.explain-advice .explain-harmed strong { color: #f2f8ff; }
+.explain-pending { margin-top: 18px; color: #8ca2bf; font-size: 13px; }
+.explain-pending .loading-bars { margin-top: 8px; }
+.explain-panel > .microcopy { margin: 14px 0 0; }
+.explain-technical { margin-top: 18px; padding-top: 14px; border-top: 1px solid #1f3046; font-size: 13px; color: #b9cde2; }
+.explain-technical summary { cursor: pointer; color: #dbe8f6; font-weight: 700; font-size: 14px; }
+.explain-technical dl { margin: 10px 0 0; display: grid; gap: 6px; }
+.explain-technical dl div { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #1f3046; }
+.explain-technical dt { color: #9db3cc; }
+.explain-technical dd { margin: 0; color: #e7f2fd; text-align: right; }

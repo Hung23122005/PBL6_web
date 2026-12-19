@@ -1,3 +1,4 @@
+import type { UserExplanation } from '../services/explanation'
 import type { BrandAnalysis } from '../utils/brand'
 import type { ScreenshotEffect, XaiState } from '../utils/xai'
 export type Prediction = 'PHISHING' | 'BENIGN'
@@ -14,6 +15,8 @@ export interface ScanResult {
   textProbability?: number; textThreshold?: number; screenshotEffect?: ScreenshotEffect
   /** Backend `xai`: decision, readable signs, Shapley, Integrated Gradients, Grad-CAM cells. */
   xai?: XaiState
+  /** Backend path of the Vietnamese explanation for normal users; and the explanation once it was fetched. */
+  explanationUrl?: string; userExplanation?: UserExplanation
 }
 export interface ModelMetric { model: string; accuracy?: number; precision?: number; recall?: number; f1?: number; source?: string }
 export interface ModelInfo { name: string; available: boolean; metrics?: ModelMetric }

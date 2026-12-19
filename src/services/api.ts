@@ -118,6 +118,7 @@ export function adaptPrediction(raw: unknown, submittedUrl: string, modelName?: 
     textProbability: probability(data.text_probability), textThreshold: probability(data.text_threshold),
     screenshotEffect: adaptScreenshotEffect(data.screenshot_effect),
     xai: adaptXai(data.xai),
+    explanationUrl: /^\/api\/v1\/scans\/[a-f0-9]{32}\/explanation$/.test(string(data.explanation_url) ?? '') ? string(data.explanation_url) : undefined,
   }
 }
 // "explain": true asks U-PIG for result.xai (decision, readable signs, Shapley, Integrated Gradients, Grad-CAM).
