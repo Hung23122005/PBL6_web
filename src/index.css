@@ -49,9 +49,6 @@
 .brand-empty { display: flex; align-items: flex-start; gap: 8px; color: #a2b8cf; }
 /* Model evidence (backend explanation) */
 .explanation-panel { margin-bottom: 22px; }
-.xai-details > summary { cursor: pointer; font-weight: 700; font-size: 15px; color: #dbe8f6; }
-.xai-details > summary span { margin-left: 8px; font-weight: 500; font-size: 13px; color: #9db3cc; }
-.xai-details[open] > summary { margin-bottom: 16px; }
 .explanation-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 6px; font-size: 15px; font-weight: 650; color: #eaf2ff; line-height: 1.55; }
 .decisive-line { margin: 12px 0 4px; color: #c4d3e4; }
 .mode-scores { margin-top: 14px; }
