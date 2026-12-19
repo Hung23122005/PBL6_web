@@ -200,11 +200,9 @@
 .explain-signs p { margin: 4px 0 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 .explain-seen { color: #8ca2bf; }
 .explain-why { color: #d3e2f2; }
-.explain-influence { padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #193149; color: #b8d9f1; }
-.explain-influence.strong { background: #392333; color: #ff9aab; }
-.explain-influence.medium { background: #3a2f1c; color: #f7c873; }
 .explain-source { margin-top: 6px; font-size: 13px; line-height: 1.5; }
-.explain-source p { margin: 0 0 4px; color: #9db3cc; font-style: italic; }
+.explain-source p { margin: 0 0 4px; color: #9db3cc; }
+.explain-source p.quoted { font-style: italic; }
 .explain-source a { display: inline-flex; gap: 6px; align-items: flex-start; color: #4fd3c0; font-weight: 600; overflow-wrap: anywhere; }
 .explain-source a svg { flex: 0 0 auto; margin-top: 3px; }
 .explain-advice { gap: 10px; }
