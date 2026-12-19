@@ -6,6 +6,11 @@ import { ADMIN_HEADER, adminSession, signOut } from './admin'
 export type ProposalState = 'PENDING' | 'APPROVED' | 'REJECTED'
 export interface BkbStats { available: boolean; brands: number; pending: number; error?: string }
 export interface BkbBrand { brandId: string; name: string; aliases: string[]; domains: string[]; reason?: string; logos?: number }
+export interface DomainEvidence { hostname: string; role?: string; source?: string; platform?: string }
+export interface BkbBrandDetail {
+  brandId: string; name: string; folder?: string; aliases: string[]; domains: string[]; directDomains: string[]; websites: string[]; qids: string[]
+  groupPolicy?: string; sourceVersion?: string; evidence: DomainEvidence[]; logos: { format?: string; quality?: string; source?: string }[]
+}
 export interface ProposalLogo { file: string; bytes: number; sourceUrl?: string }
 export interface Observation { url: string; registeredDomain?: string; at?: string; prediction?: string }
 export interface BkbProposal {
@@ -45,15 +50,15 @@ async function call(path: string, init?: RequestInit): Promise<unknown> {
   const detail = obj(body)?.detail
   const message = str(detail) ?? str(obj(detail)?.message) ?? (Array.isArray(detail) ? detail.map((item) => str(obj(item)?.msg)).filter(Boolean).join('; ') : '') ?? ''
   const conflicts = obj(detail)?.conflicts
-  if (response.status === 409 && Array.isArray(conflicts)) throw new BkbConflict(message || 'The BKB already has this brand.', conflicts.flatMap(brand))
+  if (response.status === 409 && Array.isArray(conflicts)) throw new BkbConflict(message || 'The BKB already has this brand.', conflicts.flatMap((item) => brand(item)))
   throw new Error(message || `Backend returned HTTP ${response.status}.`)
 }
 
-function brand(raw: unknown): BkbBrand[] {
+function brand(raw: unknown, many = 8): BkbBrand[] {
   const data = obj(raw)
   const brandId = str(data?.brand_id, 64), name = str(data?.name, 200)
   if (!data || !brandId || !name) return []
-  return [{ brandId, name, aliases: list(data.aliases, 8), domains: list(data.domains, 8), reason: str(data.reason, 20), logos: typeof data.logos === 'number' ? data.logos : undefined }]
+  return [{ brandId, name, aliases: list(data.aliases, many), domains: list(data.domains, many), reason: str(data.reason, 20), logos: typeof data.logos === 'number' ? data.logos : undefined }]
 }
 function proposal(raw: unknown): BkbProposal[] {
   const data = obj(raw)
@@ -73,7 +78,7 @@ function proposal(raw: unknown): BkbProposal[] {
       const url = str(obj(item)?.url)
       return url ? [{ url, registeredDomain: str(obj(item)?.registered_domain, 253), at: str(obj(item)?.at, 40), prediction: str(obj(item)?.prediction, 20) }] : []
     }),
-    nearest: (Array.isArray(data.nearest_bkb) ? data.nearest_bkb : []).flatMap(brand),
+    nearest: (Array.isArray(data.nearest_bkb) ? data.nearest_bkb : []).flatMap((item) => brand(item)),
     review: review ? { decision: str(review.decision, 10) ?? '', at: str(review.at, 40), note: str(review.note, 500), brandId: str(review.brand_id, 64), folder: str(review.folder, 200), logos: Array.isArray(review.logos) ? list(review.logos, 10) : undefined } : undefined,
   }]
 }
@@ -88,7 +93,27 @@ export async function listProposals(state: ProposalState): Promise<BkbProposal[]
 }
 export async function searchBkb(query: string): Promise<BkbBrand[]> {
   const data = obj(await call(`/api/v1/bkb/brands?limit=12&q=${encodeURIComponent(query)}`))
-  return (Array.isArray(data?.brands) ? data.brands : []).flatMap(brand)
+  return (Array.isArray(data?.brands) ? data.brands : []).flatMap((item) => brand(item))
+}
+/** One page of the whole BKB, or of a search in it (name, alias or domain). */
+export async function browseBkb(query: string, offset: number, limit: number): Promise<{ total: number; brands: BkbBrand[] }> {
+  const data = obj(await call(`/api/v1/bkb/library?offset=${offset}&limit=${limit}&q=${encodeURIComponent(query)}`))
+  return { total: Number(data?.total) || 0, brands: (Array.isArray(data?.brands) ? data.brands : []).flatMap((item) => brand(item, 40)) }
+}
+/** Everything the BKB keeps about one brand (its brand.json). */
+export async function getBkbBrand(brandId: string): Promise<BkbBrandDetail> {
+  const data = obj(await call(`/api/v1/bkb/brands/${encodeURIComponent(brandId)}`)) ?? {}
+  return {
+    brandId: str(data.lookup_brand_id, 64) ?? brandId, name: str(data.lookup_name, 200) ?? brandId, folder: str(data.folder, 200),
+    aliases: list(data.aliases, 200), domains: list(data.all_legitimate_domains, 200), directDomains: list(data.direct_domains, 200),
+    websites: list(data.official_websites, 20).flatMap((item) => httpLink(item) ?? []), qids: list(data.member_qids, 20).filter((qid) => /^Q[1-9][0-9]{0,11}$/.test(qid)),
+    groupPolicy: str(data.group_policy, 40), sourceVersion: str(data.source_version, 40),
+    evidence: (Array.isArray(data.domain_evidence) ? data.domain_evidence.slice(0, 200) : []).flatMap((item): DomainEvidence[] => {
+      const hostname = str(obj(item)?.hostname, 253)
+      return hostname ? [{ hostname, role: str(obj(item)?.role, 40), source: str(obj(item)?.source_kind, 40), platform: str(obj(item)?.platform, 60) }] : []
+    }),
+    logos: (Array.isArray(data.logos) ? data.logos.slice(0, 200) : []).map((item) => ({ format: str(obj(item)?.detected_format, 12), quality: str(obj(item)?.quality_class, 30), source: str(obj(item)?.source_name, 40) })),
+  }
 }
 /** Adds the brand to the BKB. Throws BkbConflict when the BKB already has the name or a domain (retry with force). */
 export async function approveProposal(id: string, edits: ApproveEdits): Promise<{ brandId: string; folder: string; name: string }> {

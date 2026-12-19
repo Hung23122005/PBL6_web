@@ -8,6 +8,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard').then((module) => ({ def
 const Scanner = lazy(() => import('./pages/Scanner').then((module) => ({ default: module.Scanner })))
 const History = lazy(() => import('./pages/History').then((module) => ({ default: module.History })))
 const BkbReview = lazy(() => import('./pages/BkbReview').then((module) => ({ default: module.BkbReview })))
+const BkbLibrary = lazy(() => import('./pages/BkbLibrary').then((module) => ({ default: module.BkbLibrary })))
 const AdminLogin = lazy(() => import('./pages/AdminLogin').then((module) => ({ default: module.AdminLogin })))
 const About = lazy(() => import('./pages/About').then((module) => ({ default: module.About })))
 
@@ -22,6 +23,7 @@ export default function App() {
     <Route path="/history" element={<History />} />
     <Route path="/admin" element={<AdminLogin />} />
     <Route path="/admin/bkb" element={<AdminOnly><BkbReview /></AdminOnly>} />
+    <Route path="/admin/library" element={<AdminOnly><BkbLibrary /></AdminOnly>} />
     <Route path="/about" element={<About />} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></Suspense></AppLayout></BrowserRouter></ErrorBoundary>

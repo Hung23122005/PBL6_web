@@ -166,6 +166,29 @@
 .bkb-error .button { margin-top: 10px; }
 .bkb-notice { display: flex; gap: 8px; align-items: center; border: 1px solid #276352; background: #123b37; color: #8cecd0; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .bkb-layout { grid-template-columns: 1fr; } .bkb-fields { grid-template-columns: 1fr; } }
+/* BKB Library (admin): every brand of the BKB with its logos, aliases and domains */
+.lib-search { margin: 0 0 12px; padding: 0; border: 0; }
+.lib-search .search-field { position: relative; }
+.lib-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: #9db3cc; cursor: pointer; }
+.lib-clear:hover { background: #1a2c44; color: #e7f2fd; }
+.lib-list ul.lib-loading { opacity: .55; }
+.lib-list .lib-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; }
+.lib-row img, .lib-nologo { width: 52px; height: 40px; border-radius: 6px; }
+.lib-row img { object-fit: contain; padding: 4px; background: #fff; }
+.lib-nologo { display: grid; place-items: center; background: #14243a; color: #6f88a6; }
+.lib-row > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.lib-row strong, .lib-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; font-size: 12px; color: #9db3cc; }
+.lib-pager .button { padding: 7px 10px; font-size: 12px; }
+.lib-logos figure { display: grid; gap: 6px; margin: 0; padding: 8px; border-radius: 10px; border: 1px solid #30445e; background: #0f1d30; font-size: 11px; color: #9db3cc; }
+.lib-logos .lib-nologo { width: 112px; height: 84px; }
+.lib-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lib-chips span { padding: 4px 9px; border-radius: 999px; border: 1px solid #2c415b; background: #0f1d30; color: #cfe0f2; font-size: 12px; overflow-wrap: anywhere; }
+.lib-chips span.direct { border-color: #2f8fa6; color: #bdeefa; }
+.lib-link { display: inline-flex; align-items: center; gap: 4px; margin-right: 12px; color: #7fdcf2; overflow-wrap: anywhere; }
+.lib-table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 12px; }
+.lib-table th, .lib-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid #1f3046; color: #cfe0f2; overflow-wrap: anywhere; }
+.lib-table th { color: #8fa6c0; font-weight: 700; }
 .admin-login { display: grid; place-items: center; min-height: 60vh; }
 .admin-login-card { width: min(100%, 380px); padding: 30px; display: flex; flex-direction: column; }
 .admin-login-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #17304a; color: #6fdcf4; }
