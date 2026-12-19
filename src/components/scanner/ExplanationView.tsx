@@ -28,7 +28,7 @@ export function ExplanationView({ result }: { result: ScanResult }) {
   const hasSaved = Boolean(saved)
   const savedText = JSON.stringify(saved ?? null)
   useEffect(() => {
-    if (!scanId || settled || (!result.explanationUrl && !hasSaved)) return
+    if (!scanId || settled) return          // a saved scan without an explanation is asked for too: the backend keeps it for an hour
     const controller = new AbortController()
     const earlier = JSON.parse(savedText) as UserExplanation | null
     let timer: number | undefined, tries = 0, kept = savedText
@@ -44,20 +44,24 @@ export function ExplanationView({ result }: { result: ScanResult }) {
           const explanation = waiting || found.sourcesStatus !== 'pending' ? found : { ...found, sourcesStatus: 'unavailable' as const }
           setFetched({ id: scanId, explanation })
           keep(explanation)
-        } else if (!waiting) setFetched({ id: scanId, note: state.status === 'expired' ? 'Lời giải thích của lần quét này đã hết hạn trên máy chủ.' : state.reason ?? 'Máy chủ không tạo được lời giải thích cho lần quét này.' })
+        } else if (!waiting) setFetched({ id: scanId, note: state.status === 'expired' ? 'Lời giải thích của lần quét này không còn trên máy chủ (chỉ giữ trong 1 giờ). Hãy quét lại địa chỉ này để xem giải thích.' : state.reason ?? 'Máy chủ không tạo được lời giải thích cho lần quét này.' })
         if (waiting) timer = window.setTimeout(load, 4000)
-      }).catch(() => { if (!controller.signal.aborted && ++tries < 5) timer = window.setTimeout(load, 4000) })
+      }).catch(() => {
+        if (controller.signal.aborted) return
+        if (++tries < 5) timer = window.setTimeout(load, 4000)
+        else if (!earlier) setFetched({ id: scanId, note: 'Không tải được lời giải thích từ máy chủ.' })
+      })
     }
     load()
     return () => { controller.abort(); window.clearTimeout(timer) }
     // savedText is read once when polling starts; saving the explanation must not restart the polling.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scanId, settled, result.explanationUrl, hasSaved])
+  }, [scanId, settled, hasSaved])
   const current = fetched?.id === scanId ? fetched : undefined
   const explanation = current?.explanation ?? saved
   if (!explanation) {
     if (current?.note) return <section className="panel explain-panel"><p className="microcopy">{current.note}</p></section>
-    return scanId && result.explanationUrl ? <section className="panel explain-panel"><p className="microcopy"><LoaderCircle size={14} className="spin" /> Đang tải lời giải thích…</p></section> : null
+    return scanId ? <section className="panel explain-panel"><p className="microcopy"><LoaderCircle size={14} className="spin" /> Đang tải lời giải thích…</p></section> : null
   }
   return <section className={`panel explain-panel explain-${explanation.level}`} aria-label="Giải thích kết quả" lang="vi">
     <div className="explain-title"><Lightbulb size={22} /><h2>Giải thích kết quả</h2></div>
