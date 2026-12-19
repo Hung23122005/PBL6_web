@@ -166,3 +166,15 @@
 .bkb-error .button { margin-top: 10px; }
 .bkb-notice { display: flex; gap: 8px; align-items: center; border: 1px solid #276352; background: #123b37; color: #8cecd0; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .bkb-layout { grid-template-columns: 1fr; } .bkb-fields { grid-template-columns: 1fr; } }
+.admin-login { display: grid; place-items: center; min-height: 60vh; }
+.admin-login-card { width: min(100%, 380px); padding: 30px; display: flex; flex-direction: column; }
+.admin-login-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #17304a; color: #6fdcf4; }
+.admin-login-card h1 { margin: 16px 0 4px; font-size: 22px; }
+.admin-login-card > p { margin: 0 0 8px; color: #a9bed5; font-size: 13px; }
+.admin-login-card label { margin: 14px 0 6px; color: #b6cce4; font-size: 12px; font-weight: 700; }
+.admin-login-card input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #344960; background: #0c192b; color: #e7f2fd; font: inherit; font-size: 14px; }
+.admin-login-card input:focus-visible { outline: 2px solid #54cde8; outline-offset: 1px; }
+.admin-login-card .button { margin-top: 22px; justify-content: center; }
+.admin-login-card .bkb-error { margin: 12px 0 0; }
+.admin-signout { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid #36516e; background: #13263c; color: #cfe2f5; font-size: 12px; font-weight: 700; cursor: pointer; }
+.admin-signout:hover { background: #19314a; }

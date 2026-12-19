@@ -48,6 +48,10 @@ For the web frontend, set CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:51
 
 Brand Search opens at http://103.157.205.235:8765. Scan enrichment continues to use `brand_analysis` returned by U-PIG; configure the brand service and workers on that backend. This extension is the phishing scanner; the ChatGPT worker extension mentioned in the VPS instructions is a separate extension.
 
+## Admin
+
+Normal users see the dashboard, scanner, history and about pages. The admin opens `/admin` (no menu item links to it), signs in, and gets the **BKB Review** page (`/admin/bkb`) to approve or reject brands proposed for the BKB. The U-PIG backend checks the password against its stored hash and returns a token that expires after 8 hours; the token is kept in `sessionStorage` and sent as `X-Admin-Token`. The backend refuses the review routes without it, so hiding the page is not what protects them.
+
 Local setup can set `UPIG_API_KEY` in ignored `.env.local`. Vite dev/preview adds it on the server for `/api/v1/` proxy requests. Restart Vite after changing it. The key is not included in frontend JavaScript.
 
 ## Brand identification display

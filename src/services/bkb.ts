@@ -1,6 +1,7 @@
 // Brand Knowledge Base (BKB) kept by the U-PIG backend: brands the lookup found that are not in the BKB yet
 // wait here as proposals; a reviewer approves (the backend writes the brand folder) or rejects them.
 import { API_URL } from './api'
+import { ADMIN_HEADER, adminSession, signOut } from './admin'
 
 export type ProposalState = 'PENDING' | 'APPROVED' | 'REJECTED'
 export interface BkbStats { available: boolean; brands: number; pending: number; error?: string }
@@ -34,10 +35,12 @@ export function httpLink(value: unknown): string | undefined {
 async function call(path: string, init?: RequestInit): Promise<unknown> {
   let response: Response
   try {
-    response = await fetch(`${API_URL}${path}`, { ...init, headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000) })
+    response = await fetch(`${API_URL}${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...(adminSession() ? { [ADMIN_HEADER]: adminSession()!.token } : {}) }, signal: AbortSignal.timeout(30000) })
   } catch { throw new Error('Cannot connect to the backend.') }
   const body = await response.json().catch(() => null) as unknown
   if (response.ok) return body
+  // The admin token expired or the backend restarted: back to the sign-in page.
+  if (response.status === 401 && obj(body)?.detail === 'Admin sign-in required') { signOut(); throw new Error('Your admin session ended. Sign in again.') }
   if ([401, 403].includes(response.status)) throw new Error('Backend authentication failed. Check the server API key configuration.')
   const detail = obj(body)?.detail
   const message = str(detail) ?? str(obj(detail)?.message) ?? (Array.isArray(detail) ? detail.map((item) => str(obj(item)?.msg)).filter(Boolean).join('; ') : '') ?? ''

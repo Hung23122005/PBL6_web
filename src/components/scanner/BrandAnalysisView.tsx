@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Building2, Database, ExternalLink, LoaderCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useAdmin } from '../../services/admin'
 import { BRAND_STATUS_LABELS, type BkbCheck, type BrandAnalysis, type BrandLogo } from '../../utils/brand'
 
 const descriptions = {
@@ -20,8 +21,9 @@ function BrandLogoView({ logo, name }: { logo?: BrandLogo; name?: string }) {
 const matchedBy = { chatgpt: 'chosen by the lookup service', domain: 'same official domain', name: 'same name' }
 /** Whether the identified brand is in the backend's Brand Knowledge Base (BKB). */
 function BkbCheckView({ bkb }: { bkb: BkbCheck }) {
+  const admin = useAdmin()
   if (bkb.status === 'UNKNOWN') return null
-  if (bkb.status === 'NOT_IN_BKB') return <div className="brand-bkb brand-bkb-new"><Database size={16} /><div><strong>Not in the BKB yet</strong><p>This brand was sent to <Link to="/bkb">BKB Review</Link>, where a reviewer can add it to the knowledge base.</p></div></div>
+  if (bkb.status === 'NOT_IN_BKB') return <div className="brand-bkb brand-bkb-new"><Database size={16} /><div><strong>Not in the BKB yet</strong><p>This brand was sent for review; {admin ? <Link to="/admin/bkb">open BKB Review</Link> : 'an admin'} can add it to the knowledge base.</p></div></div>
   return <div className="brand-bkb brand-bkb-known"><Database size={16} /><div><strong>In the BKB: {bkb.brandName}</strong>{bkb.brandId && <code>{bkb.brandId}</code>}
     <p>{bkb.matchedBy ? `Matched by ${matchedBy[bkb.matchedBy]}. ` : ''}{bkb.domainInBkb === true ? "The scanned domain is one of this brand's domains in the BKB." : bkb.domainInBkb === false ? "The scanned domain is not among this brand's domains in the BKB." : ''}</p></div></div>
 }
