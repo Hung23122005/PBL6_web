@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, ArrowUpRight, ChartNoAxesCombined, Clock3, Database, Info, Library, LogOut, Menu, Radar, ShieldCheck, X } from 'lucide-react'
+import { Activity, ArrowUpRight, ChartNoAxesCombined, Clock3, Database, Library, LogOut, Menu, Radar, ShieldCheck, X } from 'lucide-react'
 import { getHealth, isApiConfigured } from '../../services/api'
 import { useScanSession } from '../../hooks/useScanSession'
 import { signOut, useAdmin } from '../../services/admin'
@@ -9,11 +9,10 @@ const navigation = [
   { to: '/', label: 'Dashboard', icon: ChartNoAxesCombined, end: true },
   { to: '/scanner', label: 'Website Scanner', icon: Radar },
   { to: '/history', label: 'Scan History', icon: Clock3 },
-  { to: '/about', label: 'About Project', icon: Info },
 ]
 // Shown only after an admin signs in at /admin.
 const adminNavigation = [{ to: '/admin/bkb', label: 'BKB Review', icon: Database, end: false }, { to: '/admin/library', label: 'BKB Library', icon: Library, end: false }]
-const titleByPath: Record<string, string> = { '/': 'Dashboard', '/scanner': 'Website Scanner', '/history': 'Scan History', '/admin': 'Admin', '/admin/bkb': 'BKB Review', '/admin/library': 'BKB Library', '/about': 'About Project' }
+const titleByPath: Record<string, string> = { '/': 'Dashboard', '/scanner': 'Website Scanner', '/history': 'Scan History', '/admin': 'Admin', '/admin/bkb': 'BKB Review', '/admin/library': 'BKB Library' }
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)

@@ -7,7 +7,12 @@ import { BrandAnalysisView } from './BrandAnalysisView'
 import { ExplanationView } from './ExplanationView'
 
 const modeNames = ['URL-only', 'URL + HTML', 'URL + Image', 'Full'] as const
-export function ScanResultView({ result, historical = false, brandPending = false }: { result: ScanResult; historical?: boolean; brandPending?: boolean }) {
+const savedNotes = {
+  loading: 'Viewing a saved result. Loading its logos, screenshot and explanation from the Drive archive…',
+  restored: 'Viewing a saved result. Logos, screenshot and explanation were loaded from the Drive archive.',
+  none: 'Viewing a saved result. This scan has no Drive copy to load its logos and screenshot from; scan again to see them.',
+}
+export function ScanResultView({ result, historical = false, archive, brandPending = false }: { result: ScanResult; historical?: boolean; archive?: keyof typeof savedNotes; brandPending?: boolean }) {
   const phishing = result.prediction === 'PHISHING'
   const [failedScreenshot, setFailedScreenshot] = useState<string>()
   const [imagePreview, setImagePreview] = useState<{ source: string; url: string }>()
@@ -29,7 +34,7 @@ export function ScanResultView({ result, historical = false, brandPending = fals
   return <div className="result-stack" aria-live="polite">
     {result.warning && <div className="notice subtle" role="status"><AlertTriangle size={17} /><span>{result.warning}</span></div>}
     {result.crawlStatus && result.crawlStatus !== 'ok' && <div className="notice subtle" role="status"><AlertTriangle size={17} /><span>Website crawl {result.crawlStatus}. Prediction uses {result.inferenceMode} with the available inputs.{result.crawlError && ` ${result.crawlError}`}</span></div>}
-    {historical && <div className="notice subtle"><Clock3 size={17} /><span>Viewing a saved result. Screenshots are not stored in browser history.</span></div>}
+    {historical && <div className="notice subtle"><Clock3 size={17} /><span>{archive ? savedNotes[archive] : 'Viewing a saved result. Screenshots are not stored in browser history.'}</span></div>}
     <section className={`verdict-card ${phishing ? 'danger' : 'success'}`} aria-label="Final prediction"><div className="verdict-icon">{phishing ? <ShieldAlert size={34} /> : <ShieldCheck size={34} />}</div><div className="verdict-copy"><span className="eyebrow">FINAL PREDICTION</span><h2>{phishing ? 'Potential phishing detected' : 'No phishing detected'}</h2><p>{phishing ? 'The model flagged this website as potentially unsafe.' : 'The model classified this website as benign. Continue to use caution.'}</p></div><PredictionBadge value={result.prediction} /></section>
     <ExplanationView result={result} />
     <BrandAnalysisView analysis={result.brandAnalysis} pending={brandPending} />

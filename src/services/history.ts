@@ -24,7 +24,8 @@ function httpLink(value: unknown): string | undefined {
   try { const url = new URL(text(value, 2048) ?? ''); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : undefined } catch { return undefined }
 }
 // The brand lookup is kept with the saved scan (name, domains, BKB check), so opening it from History does not need
-// a new scan. Logo images are not kept: they are large and browser storage is small.
+// a new scan. Of each logo only its web address is kept and loaded again when the saved scan is opened: the image
+// data itself is large and browser storage is small.
 function storedBrand(value: unknown): BrandAnalysis | undefined {
   const brand = value as Partial<BrandAnalysis> | undefined
   if (!brand || typeof brand !== 'object' || typeof brand.status !== 'string' || !(brand.status in BRAND_STATUS_LABELS)) return undefined
@@ -36,7 +37,8 @@ function storedBrand(value: unknown): BrandAnalysis | undefined {
   } : undefined
   return {
     status: brand.status, brandName: text(brand.brandName, 200), registeredDomain: text(brand.registeredDomain, 253),
-    aliases: texts(brand.aliases, 30), logos: [], organization: text(brand.organization, 300), description: text(brand.description, 2000),
+    aliases: texts(brand.aliases, 30),
+    logos: (Array.isArray(brand.logos) ? brand.logos.slice(0, 3) : []).flatMap((item) => { const url = httpLink(item?.url); return url ? [{ url, verified: item?.verified === true }] : [] }), organization: text(brand.organization, 300), description: text(brand.description, 2000),
     confidence: text(brand.confidence, 20), reasoning: text(brand.reasoning, 2000), officialDomains: texts(brand.officialDomains, 30),
     domainInOfficialList: flag(brand.domainInOfficialList), isOfficialSite: flag(brand.isOfficialSite),
     sources: (Array.isArray(brand.sources) ? brand.sources.slice(0, 20) : []).flatMap((item) => httpLink(item) ?? []), bkb,

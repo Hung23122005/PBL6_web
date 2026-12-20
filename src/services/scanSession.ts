@@ -4,7 +4,7 @@ import type { ScanResult } from '../types/scan'
 
 /**
  * The current website scan, kept outside React so it keeps running while you open another page
- * (Dashboard, History, About) and is still there when you come back to the scanner.
+ * (Dashboard, History) and is still there when you come back to the scanner.
  * The job ID is kept in sessionStorage for this browser tab, so a reload resumes polling the same backend job.
  */
 export type ScanStatus = 'idle' | 'running' | 'done' | 'error'

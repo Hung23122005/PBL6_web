@@ -10,7 +10,6 @@ const History = lazy(() => import('./pages/History').then((module) => ({ default
 const BkbReview = lazy(() => import('./pages/BkbReview').then((module) => ({ default: module.BkbReview })))
 const BkbLibrary = lazy(() => import('./pages/BkbLibrary').then((module) => ({ default: module.BkbLibrary })))
 const AdminLogin = lazy(() => import('./pages/AdminLogin').then((module) => ({ default: module.AdminLogin })))
-const About = lazy(() => import('./pages/About').then((module) => ({ default: module.About })))
 
 /** Admin pages: anyone who is not signed in as admin is sent to the sign-in page. */
 function AdminOnly({ children }: { children: ReactNode }) { return useAdmin() ? children : <Navigate to="/admin" replace /> }
@@ -24,7 +23,6 @@ export default function App() {
     <Route path="/admin" element={<AdminLogin />} />
     <Route path="/admin/bkb" element={<AdminOnly><BkbReview /></AdminOnly>} />
     <Route path="/admin/library" element={<AdminOnly><BkbLibrary /></AdminOnly>} />
-    <Route path="/about" element={<About />} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></Suspense></AppLayout></BrowserRouter></ErrorBoundary>
 }
