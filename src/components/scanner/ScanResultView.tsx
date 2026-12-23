@@ -9,6 +9,7 @@ import { ExplanationView } from './ExplanationView'
 const modeNames = ['URL-only', 'URL + HTML', 'URL + Image', 'Full'] as const
 const savedNotes = {
   loading: 'Viewing a saved result. Loading its logos, screenshot and explanation from the Drive archive…',
+  waiting: 'Viewing a saved result. Its Drive copy is not ready yet: it is written a few minutes after the scan, once the explanation has its sources. Trying again…',
   restored: 'Viewing a saved result. Logos, screenshot and explanation were loaded from the Drive archive.',
   none: 'Viewing a saved result. This scan has no Drive copy to load its logos and screenshot from; scan again to see them.',
 }

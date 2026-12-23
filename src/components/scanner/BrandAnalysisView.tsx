@@ -11,11 +11,17 @@ const descriptions = {
   UNKNOWN: 'No brand could be identified from the available evidence.',
   UNAVAILABLE: 'Brand lookup could not complete. The model prediction remains available.',
 }
-function BrandLogoView({ logo, name }: { logo?: BrandLogo; name?: string }) {
-  const [failed, setFailed] = React.useState<string>()
-  const source = logo?.dataUri ?? logo?.url
-  return <div className="brand-logo">{source && source !== failed
-    ? <img src={source} alt={name ? name + ' logo reported by the lookup service' : 'Reported brand logo'} referrerPolicy="no-referrer" onError={() => setFailed(source)} />
+/**
+ * Tries the lookup's logos one after another, the ones whose image the lookup downloaded first. A link it could not
+ * check, or a site that is gone (a scan opened from History keeps only the links), then shows the next logo, not none.
+ */
+function BrandLogoView({ logos, name }: { logos: BrandLogo[]; name?: string }) {
+  const [failed, setFailed] = React.useState<ReadonlySet<string>>(() => new Set())
+  const ordered = [...logos.filter((logo) => logo.verified), ...logos.filter((logo) => !logo.verified)]
+  const sources = [...new Set(ordered.flatMap((logo) => [logo.dataUri, logo.url].filter((item): item is string => Boolean(item))))]
+  const source = sources.find((item) => !failed.has(item))
+  return <div className="brand-logo">{source
+    ? <img key={source} src={source} alt={name ? name + ' logo reported by the lookup service' : 'Reported brand logo'} referrerPolicy="no-referrer" onError={() => setFailed((old) => new Set(old).add(source))} />
     : <Building2 size={26} aria-label="Brand logo unavailable" />}</div>
 }
 const matchedBy = { chatgpt: 'chosen by the lookup service', domain: 'same official domain', name: 'same name' }
@@ -30,7 +36,7 @@ function BkbCheckView({ bkb }: { bkb: BkbCheck }) {
 export function BrandAnalysisView({ analysis, pending = false }: { analysis?: BrandAnalysis; pending?: boolean }) {
   const status = analysis?.status
   return <section className={`panel brand-analysis brand-tone-${status === 'OFFICIAL_DOMAIN' ? 'official' : status === 'SUSPECTED_IMPERSONATION' ? 'suspected' : 'neutral'}`} aria-label="Brand identification" aria-busy={!analysis && pending}>
-    <div className="brand-heading"><BrandLogoView key={analysis?.registeredDomain ?? analysis?.brandName ?? 'empty'} logo={analysis?.logos[0]} name={analysis?.brandName} /><div><span className="eyebrow">BRAND IDENTIFICATION</span><h3>{analysis?.brandName ?? (pending ? 'Checking brand evidence' : 'Brand lookup')}</h3>{analysis?.organization && <p className="brand-organization">{analysis.organization}</p>}</div></div>
+    <div className="brand-heading"><BrandLogoView key={analysis?.registeredDomain ?? analysis?.brandName ?? 'empty'} logos={analysis?.logos ?? []} name={analysis?.brandName} /><div><span className="eyebrow">BRAND IDENTIFICATION</span><h3>{analysis?.brandName ?? (pending ? 'Checking brand evidence' : 'Brand lookup')}</h3>{analysis?.organization && <p className="brand-organization">{analysis.organization}</p>}</div></div>
     {!analysis ? <p className="brand-empty">{pending ? <><LoaderCircle size={15} className="spin" /> Waiting for brand lookup. The model result is already shown above.</> : 'No brand information was returned for this scan.'}</p> : <>
       <div className="brand-badges"><span className="brand-status">{BRAND_STATUS_LABELS[analysis.status]}</span>{analysis.confidence && <span className="brand-confidence">Lookup confidence: {analysis.confidence}</span>}</div>
       <p>{descriptions[analysis.status]}</p>
