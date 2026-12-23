@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, ExternalLink, Lightbulb, LoaderCircle, ShieldCheck, ShieldX, TriangleAlert } from 'lucide-react'
+import { Check, ExternalLink, Lightbulb, LoaderCircle, ScanSearch, ShieldCheck, ShieldX, TriangleAlert } from 'lucide-react'
 import type { ScanResult } from '../../types/scan'
 import { getExplanation, isScanId, type ExplanationSign, type ExplanationSource, type UserExplanation } from '../../services/explanation'
 import { saveExplanation } from '../../services/history'
@@ -7,7 +7,9 @@ import { saveExplanation } from '../../services/history'
 function Source({ source }: { source: ExplanationSource }) {
   // Published figures are our wording, so only real quotes get quotation marks (same as the mobile app).
   const shown = source.quote ? `“${source.text ?? source.quote}”` : source.text
+  // What this page itself showed for the sign goes right under the quote, so two pages with the same sign read differently.
   return <div className="explain-source">{shown && <p className={source.quote ? 'quoted' : undefined}>{shown}</p>}
+    {source.observed && <p className="explain-observed"><ScanSearch size={14} aria-hidden="true" /><span>{source.observed}</span></p>}
     <a href={source.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Nguồn: {source.title}</a></div>
 }
 function Signs({ title, hint, signs }: { title: string; hint?: string; signs: ExplanationSign[] }) {
