@@ -29,7 +29,7 @@ The client connects through `/backend/upig` to U-PIG at http://103.157.205.235:1
 | POST /api/v1/scans | Queue a crawl and prediction with { "url": "https://example.org/" } |
 | GET /api/v1/scans/{scan_id} | Poll every second until completed or failed |
 
-The scanner waits up to six minutes and displays backend job errors. A scan keeps running while you open other pages (the Website Scanner menu item shows a spinner) and its progress or result is shown again when you return. The scan job ID is kept in this browser tab's `sessionStorage`, so reloading the page resumes polling the same backend job instead of losing it; one scan runs at a time. The result shows the actual inference mode, validation threshold, HTML/screenshot capture statuses, final URL and any fallback warning. U-PIG returns one selected mode per scan; other modes remain unavailable. Captured PNG previews are held in backend memory for up to 30 minutes (30 images maximum, 6 MB each). The result includes screenshot_url; GET /api/v1/screenshots/{preview_id} returns the image. Expired or evicted previews return 404. Restarting the backend clears previews. Preview URLs are not stored in browser history.
+The scanner waits up to seven minutes and displays backend job errors. A scan keeps running while you open other pages (the Website Scanner menu item shows a spinner) and its progress or result is shown again when you return. The scan job ID is kept in this browser tab's `sessionStorage`, so reloading the page resumes polling the same backend job instead of losing it; one scan runs at a time. The result shows the actual inference mode, validation threshold, HTML/screenshot capture statuses, final URL and any fallback warning. U-PIG returns one selected mode per scan; other modes remain unavailable. Captured PNG previews are held in backend memory for up to 30 minutes (30 images maximum, 6 MB each). The result includes screenshot_url; GET /api/v1/screenshots/{preview_id} returns the image. Expired or evicted previews return 404. Restarting the backend clears previews. Preview URLs are not stored in browser history.
 
 The U-PIG backend allows localhost:5173 and 127.0.0.1:5173 by default. Set CORS_ORIGINS for another frontend origin and restart the backend. The local proxy supplies the configured API key automatically. Website Scanner only requires a website URL. Do not put keys in VITE variables.
 
@@ -42,7 +42,7 @@ Successful results are saved in browser `localStorage` (up to 100). Query string
 
 ## U-PIG Custom CNN backend
 
-Supports be/upig_phase2_resume_8epoch at http://103.157.205.235:1806. Brand Lookup results are displayed separately from the model verdict; unavailable or disabled lookup does not change that verdict. Allow up to six minutes for capture and optional Brand Lookup. Model architecture comes from backend metadata. This backend captures screenshots for inference but does not return screenshot previews.
+Supports be/upig_phase2_resume_8epoch at http://103.157.205.235:1806. Brand Lookup results are displayed separately from the model verdict; unavailable or disabled lookup does not change that verdict. Allow up to seven minutes for capture, optional Brand Lookup and the LLM check of the signs. Model architecture comes from backend metadata. This backend captures screenshots for inference but does not return screenshot previews.
 
 For the web frontend, set CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173 in the backend .env and restart it. Extension scan history and web scan history remain separate; brand lookup payloads are not persisted in history.
 
@@ -70,4 +70,4 @@ Scans are submitted with `"explain": true`, so completed results carry `result.x
 
 Scores are phishing-logit units (above 0 toward phishing); Shapley values and Integrated Gradients are separate views and are never added. All fields are type-checked and length-bounded in `src/utils/xai.ts`; page text is untrusted and rendered as text only. `xai.status` other than `OK` shows a short "not available" note. Local history keeps the XAI (it holds no images).
 
-The Vietnamese explanation with RAG sources (`result.explanation_url`) and `xai.retrieval_queries` are not used by the web app.
+The Vietnamese explanation (`result.explanation_url`) is shown above the brand. The backend looks up RAG sources only for a page judged PHISHING, so a benign page shows no source status. Its signs are those left after the backend's LLM check, while `xai.signs` keeps all of them. `xai.retrieval_queries` is not used. `result.model` names the version that scored the scan (for example `v11`).

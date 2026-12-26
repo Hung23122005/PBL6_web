@@ -86,8 +86,17 @@ export async function getModelInfo(): Promise<ModelInfo[]> {
     const metricsData = object(data.metrics)
     const metric = (key: string) => probability(metricsData?.[key])
     const metrics: ModelMetric | undefined = metricsData ? { model: name, accuracy: metric('accuracy'), precision: metric('precision'), recall: metric('recall'), f1: metric('f1') ?? metric('f1_score'), source: string(metricsData.source ?? data.metrics_source) } : undefined
-    return [{ name, available: data.ready === true, metrics }]
+    return [{ name, available: data.ready === true, version: string(data.model_key), metrics }]
   })
+}
+/** "U-PIG v11-HTMLBIASED · epoch 8": the backend's architecture text goes on with a long note on the training data. */
+export function upigModelName(architecture: string, epoch?: unknown): string {
+  return `${architecture.split(' (')[0].trim()}${Number.isInteger(epoch) ? ` · epoch ${epoch}` : ''}`
+}
+/** result.model is the version that scored this scan ("v11"); it wins when the server changed models in between. */
+export function scoredModelName(key: string | undefined, modelName: string | undefined): string | undefined {
+  if (!key || !/^v\d+$/.test(key)) return key ?? modelName
+  return modelName && new RegExp(`\\b${key}\\b`, 'i').test(modelName) ? modelName : `U-PIG ${key}`
 }
 export function adaptPrediction(raw: unknown, submittedUrl: string, modelName?: string): ScanResult {
   const outer = object(raw)
@@ -106,7 +115,7 @@ export function adaptPrediction(raw: unknown, submittedUrl: string, modelName?: 
   return {
     id: string(outer?.scan_id ?? data.scan_id) ?? crypto.randomUUID(), url, domain, scannedAt: string(outer?.completed_at) ?? new Date().toISOString(), prediction: label,
     phishingProbability: probability(data.phishing_probability ?? data.phishingProbability ?? data.probability),
-    modelName: string(data.model_name ?? data.model ?? data.checkpoint) ?? modelName ?? 'U-PIG',
+    modelName: scoredModelName(string(data.model_name ?? data.model ?? data.checkpoint), modelName) ?? 'U-PIG',
     inferenceMode: inputMode ? modeName(inputMode) ?? inputMode : 'Unknown',
     httpStatus: typeof crawl?.http_status === 'number' ? crawl.http_status : typeof data.http_status === 'number' ? data.http_status : undefined,
     crawlStatus: string(crawl?.status ?? data.crawl_status), crawlError: string(crawl?.error),
@@ -128,11 +137,11 @@ export async function predictUrl(url: string): Promise<ScanResult> {
 /** resume.scanId: keep polling a job that was already queued (the page was reloaded mid-scan) instead of queueing a new one. */
 export async function scanWebsite(url: string, signal?: AbortSignal, onProgress?: (stage: string, result?: ScanResult) => void,
   resume?: { scanId?: string; onScanId?: (scanId: string) => void }): Promise<ScanResult> {
-  const deadline = AbortSignal.timeout(360000)
+  const deadline = AbortSignal.timeout(420000)    // the backend's LLM check of the signs can add a minute
   const scanSignal = signal ? AbortSignal.any([signal, deadline]) : deadline
   const metadata = object(await request('/api/v1/model', { signal: scanSignal }))
   const architecture = string(metadata?.architecture)
-  const modelName = architecture ? `${architecture}${Number.isInteger(metadata?.epoch) ? ` · epoch ${metadata?.epoch}` : ''}` : undefined
+  const modelName = architecture ? upigModelName(architecture, metadata?.epoch) : undefined
   const resumeId = resume?.scanId && /^[a-f0-9]{32}$/.test(resume.scanId) ? resume.scanId : undefined
   let job = object(await request(resumeId ? `/api/v1/scans/${resumeId}` : '/api/v1/scans',
     resumeId ? { signal: scanSignal } : { method: 'POST', body: JSON.stringify({ url, explain: true }), signal: scanSignal }))

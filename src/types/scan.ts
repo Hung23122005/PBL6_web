@@ -19,4 +19,4 @@ export interface ScanResult {
   explanationUrl?: string; userExplanation?: UserExplanation
 }
 export interface ModelMetric { model: string; accuracy?: number; precision?: number; recall?: number; f1?: number; source?: string }
-export interface ModelInfo { name: string; available: boolean; metrics?: ModelMetric }
+export interface ModelInfo { name: string; available: boolean; version?: string; metrics?: ModelMetric }
